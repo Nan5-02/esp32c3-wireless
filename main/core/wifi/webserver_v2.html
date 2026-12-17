@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 串口助手</title>
+<style>
+:root{--bg:#eef2f7;--panel:#fff;--line:#d7dde7;--text:#1f2937;--muted:#6b7280;--blue:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:1100px;margin:24px auto;padding:0 16px}
+h1{margin:0 0 16px;font-size:24px}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 2px 10px #1f29370f}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+button,input{min-height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);font-size:14px}
+button{cursor:pointer;padding:7px 14px}button:hover{background:#f8fafc}
+button.primary{border-color:var(--blue);background:var(--blue);color:#fff}button.primary:hover{background:#1d4ed8}
+button.active{border-color:#16a34a;background:#dcfce7;color:#166534}
+.status{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #dcfce7}
+.log{height:430px;overflow-y:auto;padding:14px;white-space:pre-wrap;word-break:break-word;font:14px/1.7 Consolas,Monaco,monospace;background:#fbfdff}
+.sender{display:grid;grid-template-columns:1fr 110px;gap:10px;margin-top:14px}.sender input{width:100%;padding:8px 12px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.options{display:flex;gap:14px;margin-top:12px;color:var(--muted)}label{display:inline-flex;align-items:center;gap:6px}input[type=checkbox]{min-height:auto}
+@media(max-width:640px){.app{margin-top:12px}.status{width:100%;margin-left:0}.log{height:380px}.sender{grid-template-columns:1fr 82px}}
+</style>
+</head>
+<body>
+<main class="app">
+<h1>ESP32 串口助手</h1>
+<section class="panel">
+<div class="toolbar">
+<button id="connected" class="active" type="button">已连接</button>
+<button id="clear" type="button">清空窗口</button>
+<button id="ping" type="button">PING</button>
+<button id="status" type="button">STATUS</button>
+<div class="status"><span class="dot"></span><span id="statusText">网页连接正常</span></div>
+</div>
+<div id="log" class="log"></div>
+</section>
+<form id="sendForm" class="sender">
+<input id="input" maxlength="511" placeholder="请输入要发送的数据..." autocomplete="off">
+<button class="primary" type="submit">发送</button>
+</form>
+<div class="quick">
+<button type="button" data-command="HELLO">HELLO</button>
+<button type="button" data-command="STATUS">查询状态</button>
+<button type="button" data-command="PING">心跳测试</button>
+</div>
+<div class="options">
+<label><input id="scroll" type="checkbox" checked>自动滚动</label>
+<label><input id="timestamp" type="checkbox" checked>显示时间</label>
+</div>
+</main>
+<script>
+const log=document.getElementById("log");
+const form=document.getElementById("sendForm");
+const input=document.getElementById("input");
+const statusText=document.getElementById("statusText");
+const scroll=document.getElementById("scroll");
+const timestamp=document.getElementById("timestamp");
+let last="";
+
+function format(text){
+  if(!timestamp.checked)return text;
+  const time=new Date().toLocaleTimeString("zh-CN",{hour12:false});
+  return text.split("\n").map(v=>v?`[${time}] ${v}`:v).join("\n");
+}
+
+async function refresh(){
+  try{
+    const r=await fetch("/api/data",{cache:"no-store"});
+    if(!r.ok)throw Error();
+    const data=await r.text();
+    if(data!==last){
+      const add=data.startsWith(last)?data.slice(last.length):data;
+      if(add)log.append(format(add));
+      last=data;
+      if(scroll.checked)log.scrollTop=log.scrollHeight;
+    }
+    statusText.textContent="网页连接正常";
+  }catch(e){statusText.textContent="服务器未响应"}
+}
+
+async function send(text){
+  text=text.trim();
+  if(!text){input.focus();return}
+  statusText.textContent="正在发送...";
+  try{
+    const r=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"text/plain"},body:text});
+    if(!r.ok)throw Error(await r.text());
+    await refresh();
+  }catch(e){statusText.textContent="发送失败"}
+}
+
+form.addEventListener("submit",e=>{e.preventDefault();send(input.value);input.value="";input.focus()});
+document.getElementById("clear").addEventListener("click",async()=>{await fetch("/api/clear",{method:"POST"});log.textContent="";last=""});
+document.getElementById("ping").addEventListener("click",()=>send("PING"));
+document.getElementById("status").addEventListener("click",()=>send("STATUS"));
+document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.command)));
+input.focus();refresh();setInterval(refresh,500);
+</script>
+</body>
+</html>

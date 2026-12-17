@@ -22,5 +22,9 @@ list(REMOVE_DUPLICATES MAIN_INCLUDE_DIRS)
 idf_component_register(
     SRCS ${MAIN_SOURCES}
     INCLUDE_DIRS ${MAIN_INCLUDE_DIRS}
+    EMBED_FILES "core/wifi/webserver_v2.html"
     PRIV_REQUIRES heap spi_flash nvs_flash esp_wifi esp_event esp_netif esp_http_server
 )
+
+#EMBED_FILES "core/wifi/webserver.html" 
+#CMake 在编译固件时读取该 HTML 文件，把文件内容原样放入 ESP32 的程序镜像和固件中
