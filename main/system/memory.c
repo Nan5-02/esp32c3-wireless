@@ -25,12 +25,13 @@ static void print_heap_resource(const char *name, uint32_t caps)
              largest, (double)largest / 1024.0);
 }
 
-void memory_init(void)
+esp_err_t memory_init(void)
 {
     ESP_LOGI(TAG, "内存系统已初始化");
+    return ESP_OK;
 }
 
-void memory_printf(void)
+esp_err_t memory_printf(void)
 {
     ESP_LOGI(TAG, "========== Memory resource information ==========");
 
@@ -53,4 +54,5 @@ void memory_printf(void)
     }
 
     ESP_LOGI(TAG, "=================================================");
+    return ESP_OK;
 }
