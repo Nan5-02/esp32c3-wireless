@@ -4,6 +4,7 @@
 #include "esp_log.h"
 #include "system/memory.h"
 #include "core/wifi/wifi.h"
+#include "core/ble/ble_nimble.h"
 #include "app/app_uart.h"
 
 void app_main(void)
@@ -17,6 +18,11 @@ void app_main(void)
     esp_err_t ret_wifi = wifi_init();
     if (ret_wifi != ESP_OK) {
         ESP_LOGE("app_main", "WiFi初始化失败");
+        return;
+    }
+    esp_err_t ret_ble = ble_nimble_init();
+    if (ret_ble != ESP_OK) {
+        ESP_LOGE("app_main", "BLE初始化失败");
         return;
     }
     esp_err_t ret_uart = app_uart_init();

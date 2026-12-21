@@ -23,7 +23,7 @@ idf_component_register(
     SRCS ${MAIN_SOURCES}
     INCLUDE_DIRS ${MAIN_INCLUDE_DIRS}
     EMBED_FILES "core/wifi/webserver_v2.html"
-    PRIV_REQUIRES heap spi_flash nvs_flash esp_wifi esp_event esp_netif esp_http_server esp_driver_uart
+    PRIV_REQUIRES heap spi_flash nvs_flash esp_wifi esp_event esp_netif esp_http_server esp_driver_uart bt
 )
 
 #EMBED_FILES "core/wifi/webserver.html" 
