@@ -4,7 +4,7 @@
 #include "esp_log.h"
 #include "system/memory.h"
 #include "core/wifi/wifi.h"
-#include "core/ble/ble_nimble.h"
+#include "core/ble/app_ble_nimble.h"
 #include "app/app_uart.h"
 
 void app_main(void)
@@ -20,7 +20,7 @@ void app_main(void)
         ESP_LOGE("app_main", "WiFi初始化失败");
         return;
     }
-    esp_err_t ret_ble = ble_nimble_init();
+    esp_err_t ret_ble = App_Ble_Nimble_Init();
     if (ret_ble != ESP_OK) {
         ESP_LOGE("app_main", "BLE初始化失败");
         return;
@@ -32,7 +32,7 @@ void app_main(void)
     }
     while(1)
     {
-        ESP_LOGI("app_main", "Looping...");
+        // ESP_LOGI("app_main", "Looping...");
         vTaskDelay(1000 / portTICK_PERIOD_MS);
     }
 }
